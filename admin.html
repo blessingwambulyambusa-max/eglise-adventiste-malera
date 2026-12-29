@@ -71,16 +71,24 @@ footer {
 <main>
 <section class="card" id="connexion">
     <h3>Connexion administrateur</h3>
+
     <p id="message-connexion" aria-live="polite">
         Veuillez saisir votre e-mail et votre mot de passe.
     </p>
+
     <input type="email" id="email" placeholder="Adresse e-mail">
+
     <input type="password" id="motdepasse" placeholder="Mot de passe">
-    <button type="button" id="btn-connexion">Se connecter</button>
-</section>
-<section class="card">
-<h3>Bienvenue dans l'administration</h3>
-<p>Gérez les médias et les publications de l'Église.</p>
+
+    <button type="button" id="btn-connexion">
+        Se connecter
+    </button>
+
+    <p>
+        <button type="button" id="btn-motdepasse-oublie">
+            Mot de passe oublié ?
+        </button>
+    </p>
 </section>
 
 <section class="card">
@@ -157,8 +165,8 @@ try {
 } catch (erreur) {
     alert("Erreur Supabase : " + erreur.message);
 }
+
 // Connexion administrateur
-  alert("Bouton trouvé : " + !!document.getElementById("btn-connexion"));
 document.getElementById("btn-connexion").addEventListener("click", async function() {
 
     const email = document.getElementById("email").value.trim();
@@ -185,6 +193,30 @@ document.getElementById("btn-connexion").addEventListener("click", async functio
     message.textContent = "Connexion réussie ! Bienvenue.";
 });
 
+// Mot de passe oublié
+document.getElementById("btn-motdepasse-oublie").addEventListener("click", async function() {
+
+    const email = document.getElementById("email").value.trim();
+    const message = document.getElementById("message-connexion");
+
+    if (!email) {
+        message.textContent = "Saisissez d'abord votre adresse e-mail.";
+        return;
+    }
+
+    message.textContent = "Envoi du lien en cours...";
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://blessingwambulyambusa-max.github.io/eglise-adventiste-malera/admin.html"
+    });
+
+    if (error) {
+        message.textContent = "Erreur : " + error.message;
+    } else {
+        message.textContent = "Lien envoyé. Vérifiez votre boîte e-mail.";
+    }
+});
+
 // Réinitialisation du mot de passe
 supabaseClient.auth.onAuthStateChange((event, session) => {
 
@@ -196,17 +228,11 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
             <h3>Nouveau mot de passe</h3>
             <p>Choisissez votre nouveau mot de passe administrateur.</p>
 
-            <input
-                type="password"
-                id="nouveau-motdepasse"
-                placeholder="Nouveau mot de passe"
-            >
+            <input type="password" id="nouveau-motdepasse"
+                   placeholder="Nouveau mot de passe">
 
-            <input
-                type="password"
-                id="confirmation-motdepasse"
-                placeholder="Confirmer le mot de passe"
-            >
+            <input type="password" id="confirmation-motdepasse"
+                   placeholder="Confirmer le mot de passe">
 
             <button type="button" id="btn-nouveau-motdepasse">
                 Enregistrer le nouveau mot de passe
