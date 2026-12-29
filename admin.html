@@ -157,8 +157,8 @@ try {
 } catch (erreur) {
     alert("Erreur Supabase : " + erreur.message);
 }
-</script>
 // Connexion administrateur
+  alert("Bouton trouvé : " + !!document.getElementById("btn-connexion"));
 document.getElementById("btn-connexion").addEventListener("click", async function() {
 
     const email = document.getElementById("email").value.trim();
