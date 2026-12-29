@@ -141,11 +141,17 @@ champPhotos.addEventListener("change", function() {
 <script src="config.js"></script>
 
 <script>
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-alert("Supabase initialisé");
+let supabaseClient;
+
+try {
+    supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+    alert("Supabase initialisé correctement");
+} catch (erreur) {
+    alert("Erreur Supabase : " + erreur.message);
+}
 // Connexion administrateur
 document.getElementById("btn-connexion").addEventListener("click", async function() {
 
