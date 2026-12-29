@@ -93,6 +93,9 @@ footer {
 
 <section class="card" id="espace-admin" style="display:none;">
 <h3>Gestion des photos</h3>
+  <button type="button" id="btn-deconnexion">
+    Déconnexion
+  </button>
 <label for="categorie">Catégorie des photos</label>
 <select id="categorie">
     <option value="cultes">Cultes et célébrations</option>
@@ -195,6 +198,21 @@ document.getElementById("btn-connexion").addEventListener("click", async functio
 document.getElementById("connexion").style.display = "none";
 document.getElementById("espace-admin").style.display = "block";
 
+});
+  // Déconnexion administrateur
+document.getElementById("btn-deconnexion").addEventListener("click", async function() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Erreur de déconnexion : " + error.message);
+        return;
+    }
+
+    document.getElementById("espace-admin").style.display = "none";
+    document.getElementById("connexion").style.display = "block";
+
+    alert("Déconnexion réussie.");
 });
 // Mot de passe oublié
 document.getElementById("btn-motdepasse-oublie").addEventListener("click", async function() {
