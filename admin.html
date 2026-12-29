@@ -91,7 +91,7 @@ footer {
     </p>
 </section>
 
-<section class="card">
+<section class="card" id="espace-admin" style="display:none;">
 <h3>Gestion des photos</h3>
 <label for="categorie">Catégorie des photos</label>
 <select id="categorie">
@@ -191,8 +191,11 @@ document.getElementById("btn-connexion").addEventListener("click", async functio
     }
 
     message.textContent = "Connexion réussie ! Bienvenue.";
-});
 
+document.getElementById("connexion").style.display = "none";
+document.getElementById("espace-admin").style.display = "block";
+
+});
 // Mot de passe oublié
 document.getElementById("btn-motdepasse-oublie").addEventListener("click", async function() {
 
