@@ -141,6 +141,8 @@ champPhotos.addEventListener("change", function() {
 <script src="config.js"></script>
 
 <script>
+alert("Supabase global : " + typeof window.supabase);
+
 let supabaseClient;
 
 try {
@@ -148,6 +150,12 @@ try {
         SUPABASE_URL,
         SUPABASE_KEY
     );
+
+    alert("Supabase initialisé correctement");
+
+} catch (erreur) {
+    alert("Erreur Supabase : " + erreur.message);
+}
     alert("Supabase initialisé correctement");
 } catch (erreur) {
     alert("Erreur Supabase : " + erreur.message);
