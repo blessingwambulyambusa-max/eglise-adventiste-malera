@@ -1,1 +1,240 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administration - Église Malera</title>
+
+<style>
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f4f8;
+    color:#243247;
+}
+header {
+    background:#123d68;
+    color:white;
+    padding:22px 15px;
+    text-align:center;
+}
+header h2 {margin:0 0 8px}
+header p {margin:0;font-size:14px}
+main {
+    max-width:850px;
+    margin:25px auto;
+    padding:15px;
+}
+.card {
+    background:white;
+    padding:22px;
+    margin-bottom:18px;
+    border-radius:12px;
+    box-shadow:0 2px 10px #00000010;
+}
+h3 {color:#123d68;margin-top:0}
+input,textarea,button {
+    width:100%;
+    padding:13px;
+    margin:8px 0;
+    border-radius:7px;
+    font-size:15px;
+}
+input,textarea {
+    border:1px solid #ccd5df;
+}
+button {
+    background:#123d68;
+    color:white;
+    border:0;
+    font-weight:bold;
+}
+button:active {opacity:.8}
+footer {
+    text-align:center;
+    padding:20px;
+    color:#68788a;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>ÉGLISE ADVENTISTE DE MALERA</h2>
+<p>Espace d'administration</p>
+</header>
+
+<main>
+<section class="card" id="connexion">
+    <h3>Connexion administrateur</h3>
+    <p id="message-connexion" aria-live="polite">
+        Veuillez saisir votre e-mail et votre mot de passe.
+    </p>
+    <input type="email" id="email" placeholder="Adresse e-mail">
+    <input type="password" id="motdepasse" placeholder="Mot de passe">
+    <button type="button" id="btn-connexion">Se connecter</button>
+</section>
+<section class="card">
+<h3>Bienvenue dans l'administration</h3>
+<p>Gérez les médias et les publications de l'Église.</p>
+</section>
+
+<section class="card">
+<h3>Gestion des photos</h3>
+<label for="categorie">Catégorie des photos</label>
+<select id="categorie">
+    <option value="cultes">Cultes et célébrations</option>
+    <option value="baptemes">Baptêmes</option>
+    <option value="jeunesse">Jeunesse</option>
+    <option value="ecole-sabbat">École du sabbat</option>
+    <option value="evangelisation">Évangélisation</option>
+    <option value="social">Activités sociales</option>
+    <option value="departements">Départements</option>
+    <option value="autres">Autres activités</option>
+</select>
+
+<label for="photos">Sélectionner les photos</label>
+<input type="file" id="photos" accept="image/*" multiple>
+<button type="button">Téléverser les photos</button>
+
+<div id="apercu-photos"></div>
+  
+</section>
+
+<section class="card">
+<h3>Nouvelle actualité</h3>
+<input type="text" placeholder="Titre de l'actualité">
+<textarea rows="5" placeholder="Écrivez votre publication..."></textarea>
+<button type="button">Publier</button>
+</section>
+
+</main>
+
+<footer>
+Église Adventiste de Malera · Administration
+</footer>
+<script>
+const champPhotos = document.getElementById("photos");
+const apercu = document.getElementById("apercu-photos");
+
+champPhotos.addEventListener("change", function() {
+    apercu.innerHTML = "";
+
+    Array.from(this.files).forEach(function(photo) {
+        const image = document.createElement("img");
+        image.src = URL.createObjectURL(photo);
+        image.style.width = "110px";
+        image.style.height = "100px";
+        image.style.objectFit = "cover";
+        image.style.margin = "5px";
+        image.style.borderRadius = "8px";
+
+                apercu.appendChild(image);
+    });
+});
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// Connexion administrateur
+document.getElementById("btn-connexion").addEventListener("click", async function() {
+
+    const email = document.getElementById("email").value.trim();
+    const motdepasse = document.getElementById("motdepasse").value;
+    const message = document.getElementById("message-connexion");
+
+    if (!email || !motdepasse) {
+        message.textContent = "Veuillez remplir les deux champs.";
+        return;
+    }
+
+    message.textContent = "Connexion en cours...";
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: motdepasse
+    });
+
+    if (error) {
+        message.textContent = "Échec de connexion : " + error.message;
+        return;
+    }
+
+    message.textContent = "Connexion réussie ! Bienvenue.";
+});
+
+// Réinitialisation du mot de passe
+supabaseClient.auth.onAuthStateChange((event, session) => {
+
+    if (event === "PASSWORD_RECOVERY") {
+
+        const connexion = document.getElementById("connexion");
+
+        connexion.innerHTML = `
+            <h3>Nouveau mot de passe</h3>
+            <p>Choisissez votre nouveau mot de passe administrateur.</p>
+
+            <input
+                type="password"
+                id="nouveau-motdepasse"
+                placeholder="Nouveau mot de passe"
+            >
+
+            <input
+                type="password"
+                id="confirmation-motdepasse"
+                placeholder="Confirmer le mot de passe"
+            >
+
+            <button type="button" id="btn-nouveau-motdepasse">
+                Enregistrer le nouveau mot de passe
+            </button>
+
+            <p id="message-reinitialisation"></p>
+        `;
+
+        document.getElementById("btn-nouveau-motdepasse")
+        .addEventListener("click", async function() {
+
+            const nouveau = document.getElementById("nouveau-motdepasse").value;
+            const confirmation = document.getElementById("confirmation-motdepasse").value;
+            const message = document.getElementById("message-reinitialisation");
+
+            if (nouveau.length < 6) {
+                message.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+                return;
+            }
+
+            if (nouveau !== confirmation) {
+                message.textContent = "Les deux mots de passe ne correspondent pas.";
+                return;
+            }
+
+            message.textContent = "Enregistrement en cours...";
+
+            const { error } = await supabaseClient.auth.updateUser({
+                password: nouveau
+            });
+
+            if (error) {
+                message.textContent = "Erreur : " + error.message;
+                return;
+            }
+
+            message.textContent = "Mot de passe modifié avec succès. Vous pouvez maintenant vous connecter.";
+        });
+    }
+});
+</script>
+</body>
+</html>
